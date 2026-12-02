@@ -1,12 +1,27 @@
 'use strict';
 
-const express = require('express');
+import express from 'express';
+
 const app = express();
 
 // define endpoint for exercise 1 here
 app.get('/math/circle/:r', (req, res) => {
 //TODO1  
-  res.json(result);
+const radius = Number(req.params.r);
+
+  if (!Number.isFinite(radius) || radius < 0) {
+    return res.status(400).json({
+      error: 'Radius must be a non-negative number',
+    });
+  }
+
+  const area = Math.PI * radius ** 2;
+  const circumference = 2 * Math.PI * radius;
+
+  return res.json({
+    area: area.toFixed(2),
+    circumference: circumference.toFixed(2),
+  });
 });
 
 //TODO2
