@@ -123,6 +123,49 @@ app.get('/math/isprime/:n', (req, res) => {
   });
 });
 
+function gcd(a, b) {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const temp = y;
+    y = x % y;
+    x = temp;
+  }
+  return x;
+}
+
+function lcm(a, b) {
+  if (a === 0 || b === 0) {
+    return 0;
+  }
+  return Math.abs(a * b) / gcd(a, b);
+}
+
+app.get('/math/gcdlcm/:a/:b', (req, res) => {
+  const rawA = req.params.a.trim();
+  const rawB = req.params.b.trim();
+
+  if (!/^-?\d+$/.test(rawA) || !/^-?\d+$/.test(rawB)) {
+    return res.status(400).json({
+      error: 'Invalid input',
+    });
+  }
+
+  const a = Number(rawA);
+  const b = Number(rawB);
+
+  if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || a <= 0 || b <= 0) {
+    return res.status(400).json({
+      error: 'Invalid input',
+    });
+  }
+
+  return res.json({
+    gcd: gcd(a, b),
+    lcm: lcm(a, b),
+  });
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
