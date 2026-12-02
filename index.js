@@ -6,8 +6,8 @@ const app = express();
 
 // define endpoint for exercise 1 here
 app.get('/math/circle/:r', (req, res) => {
-//TODO1  
-const radius = Number(req.params.r);
+  //TODO1
+  const radius = Number(req.params.r);
 
   if (!Number.isFinite(radius) || radius < 0) {
     return res.status(400).json({
@@ -78,6 +78,48 @@ app.get('/math/power/:base/:exponent', (req, res) => {
 
   return res.json({
     result,
+  });
+});
+
+function isPrimeNumber(num) {
+  if (!Number.isInteger(num) || num <= 1) {
+    return false;
+  }
+  if (num === 2) {
+    return true;
+  }
+  if (num % 2 === 0) {
+    return false;
+  }
+
+  const limit = Math.floor(Math.sqrt(num));
+  for (let divisor = 3; divisor <= limit; divisor += 2) {
+    if (num % divisor === 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+app.get('/math/isprime/:n', (req, res) => {
+  const raw = req.params.n.trim();
+
+  if (!/^-?\d+$/.test(raw)) {
+    return res.status(400).json({
+      error: 'Invalid input',
+    });
+  }
+
+  const n = Number(raw);
+  if (!Number.isSafeInteger(n)) {
+    return res.status(400).json({
+      error: 'Invalid input',
+    });
+  }
+
+  return res.json({
+    number: n,
+    isPrime: isPrimeNumber(n),
   });
 });
 
