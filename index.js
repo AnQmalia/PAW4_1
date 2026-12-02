@@ -166,6 +166,45 @@ app.get('/math/gcdlcm/:a/:b', (req, res) => {
   });
 });
 
+app.get('/math/average', (req, res) => {
+  const rawNums = req.query.nums;
+
+  if (typeof rawNums !== 'string' || rawNums.trim() === '') {
+    return res.status(400).json({
+      error: 'Invalid input',
+    });
+  }
+
+  const parts = rawNums.split(',').map((item) => item.trim());
+  if (parts.some((item) => item === '')) {
+    return res.status(400).json({
+      error: 'Invalid input',
+    });
+  }
+
+  const numbers = parts.map(Number);
+  if (numbers.some((num) => !Number.isFinite(num) || num <= 0)) {
+    return res.status(400).json({
+      error: 'Invalid input',
+    });
+  }
+
+  const count = numbers.length;
+  const arithmetic = numbers.reduce((acc, val) => acc + val, 0) / count;
+  const geometric = Math.pow(
+    numbers.reduce((acc, val) => acc * val, 1),
+    1 / count
+  );
+  const harmonic =
+    count / numbers.reduce((acc, val) => acc + 1 / val, 0);
+
+  return res.json({
+    arithmetic,
+    geometric,
+    harmonic,
+  });
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
